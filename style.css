@@ -74,11 +74,15 @@ h2{font-size:1.1rem;margin:22px 0 8px}
 .none{color:var(--muted)}
 
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:360px}
+table{--label-w:92px;--mon-w:76px;table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:.9rem}
-th{font-weight:600;background:var(--bg);position:sticky;top:0}
-th:first-child,td:first-child{text-align:left;white-space:nowrap}
-tr.grp td{background:var(--bg);color:var(--muted);font-size:.75rem;text-align:left;padding:2px 8px}
+th{font-weight:600;background:var(--bg);overflow-wrap:anywhere;line-height:1.3;vertical-align:bottom}
+th:first-child{width:var(--label-w)}
+th:first-child,td:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;z-index:1}
+td:first-child{background:var(--card);border-right:1px solid var(--line)}
+th:first-child{border-right:1px solid var(--line)}
+tr.grp td{position:static;background:var(--bg);color:var(--muted);font-size:.75rem;padding:2px 8px;border-right:0}
+tr.grp span{position:sticky;left:8px}
 td.c{font-weight:700}
 td.cnt{color:var(--muted);font-size:.8rem}
 .legend{font-size:.8rem;color:var(--muted);margin:6px 2px}

@@ -193,16 +193,24 @@
 
   function dispName(m, tier) { return (tier ? TIERS[tier] : '') + m.n; }
 
-  function matrix(sel, names, resList) {
+  function matrix(sel, tiers, names, resList) {
     var wrap = el('div', 'tablewrap');
     var tb = el('table');
     var thead = el('thead'), hr = el('tr');
     hr.append(el('th', null, '耐性'));
-    names.forEach(function (n) { hr.append(el('th', null, n)); });
+    sel.forEach(function (m, k) {
+      var th = el('th');
+      // 狭い画面では「最強」と名前の間で折り返す
+      if (tiers[k]) th.append(TIERS[tiers[k]], el('wbr'));
+      th.append(m.n);
+      hr.append(th);
+    });
+    // 耐性列＋モンスター列の最小幅。これより狭い画面では横スクロール
+    tb.style.minWidth = 'calc(var(--label-w) + ' + sel.length + ' * var(--mon-w))';
     thead.append(hr); tb.append(thead);
     var body = el('tbody');
     GROUPS.forEach(function (g) {
-      var gr = el('tr', 'grp'); var gc = el('td', null, g[0]); gc.colSpan = sel.length + 1; gr.append(gc); body.append(gr);
+      var gr = el('tr', 'grp'); var gc = el('td'); gc.append(el('span', null, g[0])); gc.colSpan = sel.length + 1; gr.append(gc); body.append(gr);
       g[1].forEach(function (t) {
         var tr = el('tr'); tr.append(el('td', null, t));
         sel.forEach(function (m, k) {
@@ -237,7 +245,7 @@
     out.append(cards);
 
     out.append(el('h2', null, '耐性一覧表'));
-    out.append(matrix(sel, names, resList));
+    out.append(matrix(sel, tiers, names, resList));
     out.append(el('p', 'legend', '弱＝弱い / －＝通常 / 半＝半減 / 無＝無効 / 吸＝吸収 / 反＝反射'));
   }
 
