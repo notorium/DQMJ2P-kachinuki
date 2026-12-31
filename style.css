@@ -73,9 +73,6 @@ h2{font-size:1.1rem;margin:22px 0 8px}
 .reflect{color:var(--reflect);background:var(--reflect-bg)}
 .none{color:var(--muted)}
 
-.sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.sumbox .card p{margin:0;font-size:.92rem}
-
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:collapse;width:100%;min-width:360px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:.9rem}

@@ -193,33 +193,6 @@
 
   function dispName(m, tier) { return (tier ? TIERS[tier] : '') + m.n; }
 
-  function summary(sel, names, resList) {
-    var weak = [], danger = [], open = [];
-    ALL_TARGETS.forEach(function (t) {
-      var w = [], d = [], pass = true;
-      sel.forEach(function (m, k) {
-        var lv = resList[k][t] || 'none';
-        if (lv === 'weak') w.push(names[k]);
-        if (lv === 'null' || lv === 'absorb' || lv === 'reflect') d.push(names[k] + '(' + LEVELS[lv].label + ')');
-        if (lv !== 'none' && lv !== 'weak') pass = false;
-      });
-      if (w.length) weak.push(t + (sel.length > 1 ? '[' + w.join('・') + ']' : ''));
-      if (d.length) danger.push(t + (sel.length > 1 ? '[' + d.join('・') + ']' : ''));
-      if (pass && sel.length > 1) open.push(t);
-    });
-    var box = el('div', 'sumbox');
-    function sbox(title, cls, arr, emptyText) {
-      var c = el('div', 'card');
-      var h = el('h3', null, title); c.append(h);
-      c.append(el('p', arr.length ? null : 'none', arr.length ? arr.join('、') : emptyText));
-      return c;
-    }
-    box.append(sbox('弱点を突ける', 'weak', weak, 'なし'));
-    box.append(sbox('無効・吸収・反射に注意', 'null', danger, 'なし'));
-    if (sel.length > 1) box.append(sbox('全員に通る（半減以上なし）', 'none', open, 'なし'));
-    return box;
-  }
-
   function matrix(sel, names, resList) {
     var wrap = el('div', 'tablewrap');
     var tb = el('table');
@@ -262,9 +235,6 @@
     var cards = el('div', 'cards');
     sel.forEach(function (m, k) { cards.append(card(m, tiers[k], resList[k])); });
     out.append(cards);
-
-    out.append(el('h2', null, 'まとめ'));
-    out.append(summary(sel, names, resList));
 
     out.append(el('h2', null, '耐性一覧表'));
     out.append(matrix(sel, names, resList));
