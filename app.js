@@ -42,6 +42,13 @@
     return '';
   }
 
+  // ランクごとに存在しない段階は通常扱い（S・SSは強・最強なし、C～Aは強なし）
+  function effTier(mon, tier) {
+    if (mon.r === 'S' || mon.r === 'SS') return 0;
+    if (tier === 1 && /^[ABC]$/.test(mon.r)) return 0;
+    return tier;
+  }
+
   // 耐性を解決（強化段階 tier 以下で、最も上位の段階の記述を採用）
   function resolve(mon, tier) {
     var best = {};
@@ -231,7 +238,7 @@
     var out = document.getElementById('result');
     out.textContent = '';
     var sel = [], tiers = [];
-    state.sel.forEach(function (m, i) { if (m) { sel.push(m); tiers.push(state.tier[i]); } });
+    state.sel.forEach(function (m, i) { if (m) { sel.push(m); tiers.push(effTier(m, state.tier[i])); } });
     if (!sel.length) {
       out.append(el('p', 'empty', 'モンスター名を入力してください（ひらがなでも検索できます）'));
       return;
