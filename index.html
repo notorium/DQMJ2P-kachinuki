@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DQMJ2P 勝ち抜きバトル 耐性チェッカー</title>
+<meta name="description" content="DQMJ2Pの勝ち抜きバトル用。相手モンスターを1〜3体入力すると、耐性と特性をまとめて表示します。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>DQMJ2P 勝ち抜きバトル 耐性チェッカー</h1>
+  <p class="lead">相手モンスターを1〜3体入力すると、耐性と特性を一覧します。</p>
+</header>
+
+<main>
+  <section class="inputs" aria-label="モンスター入力">
+    <div class="slot" data-i="0"></div>
+    <div class="slot" data-i="1"></div>
+    <div class="slot" data-i="2"></div>
+  </section>
+
+  <section class="opts">
+    <fieldset>
+      <legend>強化段階</legend>
+      <label><input type="radio" name="tier" value="0" checked> 通常</label>
+      <label><input type="radio" name="tier" value="1"> 強〇〇</label>
+      <label><input type="radio" name="tier" value="2"> 最強〇〇</label>
+    </fieldset>
+    <button type="button" id="clear">全てクリア</button>
+  </section>
+
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<footer>
+  <p>データ出典: <a href="http://capch.net/dqmj2/book/index.html" target="_blank" rel="noopener">ドラクエモンスターズジョーカー2プロ 攻略 広場</a>の配合表ページを元に整形しました。掲載内容が実際のゲームと異なる場合があります。</p>
+  <p>強〇〇・最強〇〇は、配合で強化された個体の耐性・特性です（元データの色分けに基づく）。</p>
+  <p>非公式のファンツールです。ドラゴンクエストは株式会社スクウェア・エニックスの商標です。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
