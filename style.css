@@ -28,21 +28,25 @@ a{color:var(--accent)}
 
 .inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media (max-width:700px){.inputs{grid-template-columns:1fr}}
-.slot{position:relative}
-.slot input{width:100%;padding:10px 36px 10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
-.slot input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field{position:relative}
+.field input{width:100%;padding:10px 36px 10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .slot .x{position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;border-radius:6px}
 .slot .x:hover{color:var(--fg)}
 .slot ul{position:absolute;z-index:10;left:0;right:0;top:100%;margin:2px 0 0;padding:4px 0;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;box-shadow:0 6px 18px #0003}
 .slot li{padding:7px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .slot li small{color:var(--muted)}
 .slot li.on,.slot li:hover{background:var(--weak-bg)}
+.tier{display:flex;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tier label{flex:1;position:relative;text-align:center;cursor:pointer}
+.tier label+label{border-left:1px solid var(--line)}
+.tier input{position:absolute;opacity:0;pointer-events:none}
+.tier span{display:block;padding:4px 0;font-size:.9rem}
+.tier input:checked+span{background:var(--accent);color:var(--bg);font-weight:700}
+.tier input:focus-visible+span{outline:2px solid var(--fg);outline-offset:-3px}
 .slot .err{color:var(--weak);font-size:.85rem;margin:2px 4px 0}
 
-.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0}
-fieldset{border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin:0;display:flex;gap:14px;background:var(--card)}
-legend{font-size:.8rem;color:var(--muted);padding:0 4px}
-fieldset label{cursor:pointer;padding:4px 0}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;margin:14px 0}
 button{font:inherit;cursor:pointer}
 #clear{padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 

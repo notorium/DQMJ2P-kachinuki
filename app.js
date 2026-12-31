@@ -55,22 +55,27 @@
   }
 
   // ---- 状態 ----
-  var state = { sel: [null, null, null], tier: 0 };
+  var TIERS = ['通常', '強', '最強'];
+  var state = { sel: [null, null, null], tier: [0, 0, 0] };
   var slots = [];
 
   function loadHash() {
     var p = new URLSearchParams(location.hash.replace(/^#/, ''));
     var names = (p.get('m') || '').split(',');
     names.slice(0, 3).forEach(function (n, i) { state.sel[i] = BY_KEY[norm(n)] || null; });
-    var t = parseInt(p.get('t'), 10);
-    state.tier = t === 1 || t === 2 ? t : 0;
+    // t=0,1,2 は体ごとの指定。値が1つだけなら全員に適用（旧形式のURL）
+    var ts = (p.get('t') || '').split(',');
+    state.tier = state.tier.map(function (_, i) {
+      var t = parseInt(ts.length === 1 ? ts[0] : ts[i], 10);
+      return t === 1 || t === 2 ? t : 0;
+    });
   }
   function saveHash() {
     var names = state.sel.map(function (m) { return m ? m.n : ''; });
     while (names.length && !names[names.length - 1]) names.pop();
     var p = new URLSearchParams();
     if (names.length) p.set('m', names.join(','));
-    if (state.tier) p.set('t', state.tier);
+    if (state.tier.some(Boolean)) p.set('t', state.tier.join(','));
     var h = p.toString();
     history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
   }
@@ -85,7 +90,21 @@
     var x = el('button', 'x', '×'); x.type = 'button'; x.title = 'クリア'; x.setAttribute('aria-label', (i + 1) + '体目をクリア');
     var ul = el('ul'); ul.hidden = true;
     var err = el('div', 'err'); err.hidden = true;
-    root.append(input, x, ul, err);
+    var field = el('div', 'field');
+    field.append(input, x, ul);
+    var seg = el('div', 'tier');
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', (i + 1) + '体目の強化段階');
+    var radios = TIERS.map(function (text, t) {
+      var label = el('label'), r = el('input');
+      r.type = 'radio'; r.name = 'tier' + i; r.checked = state.tier[i] === t;
+      r.addEventListener('change', function () { state.tier[i] = t; render(); saveHash(); });
+      label.append(r, el('span', null, text));
+      seg.append(label);
+      return r;
+    });
+    function resetTier() { state.tier[i] = 0; radios[0].checked = true; }
+    root.append(field, seg, err);
     var items = [], cur = -1;
 
     function close() { ul.hidden = true; cur = -1; }
@@ -131,9 +150,9 @@
       } else if (e.key === 'Escape') { close(); }
     });
     x.addEventListener('click', function () {
-      input.value = ''; state.sel[i] = null; err.hidden = true; close(); render(); saveHash(); input.focus();
+      input.value = ''; state.sel[i] = null; resetTier(); err.hidden = true; close(); render(); saveHash(); input.focus();
     });
-    return { input: input, err: err };
+    return { input: input, err: err, resetTier: resetTier };
   }
 
   // ---- 描画 ----
@@ -143,14 +162,14 @@
     return r;
   }
 
-  function card(m, res) {
+  function card(m, tier, res) {
     var c = el('div', 'card');
-    c.append(el('h3', null, m.n));
+    c.append(el('h3', null, dispName(m, tier)));
     c.append(el('div', 'meta', 'ランク' + m.r + ' / ' + m.f));
 
     c.append(el('h4', null, '特性'));
     var tags = el('div', 'tags');
-    var shown = m.tr.filter(function (t) { return t[1] <= state.tier; });
+    var shown = m.tr.filter(function (t) { return t[1] <= tier; });
     if (!shown.length) tags.append(el('span', 'none', 'なし'));
     shown.forEach(function (t) {
       var s = el('span', 'tag' + (t[1] ? ' t' + t[1] : ''), t[0]);
@@ -172,16 +191,16 @@
     return c;
   }
 
-  function names(list) { return list.map(function (m) { return m.n; }).join('・'); }
+  function dispName(m, tier) { return (tier ? TIERS[tier] : '') + m.n; }
 
-  function summary(sel, resList) {
+  function summary(sel, names, resList) {
     var weak = [], danger = [], open = [];
     ALL_TARGETS.forEach(function (t) {
       var w = [], d = [], pass = true;
       sel.forEach(function (m, k) {
         var lv = resList[k][t] || 'none';
-        if (lv === 'weak') w.push(m.n);
-        if (lv === 'null' || lv === 'absorb' || lv === 'reflect') d.push(m.n + '(' + LEVELS[lv].label + ')');
+        if (lv === 'weak') w.push(names[k]);
+        if (lv === 'null' || lv === 'absorb' || lv === 'reflect') d.push(names[k] + '(' + LEVELS[lv].label + ')');
         if (lv !== 'none' && lv !== 'weak') pass = false;
       });
       if (w.length) weak.push(t + (sel.length > 1 ? '[' + w.join('・') + ']' : ''));
@@ -201,12 +220,12 @@
     return box;
   }
 
-  function matrix(sel, resList) {
+  function matrix(sel, names, resList) {
     var wrap = el('div', 'tablewrap');
     var tb = el('table');
     var thead = el('thead'), hr = el('tr');
     hr.append(el('th', null, '耐性'));
-    sel.forEach(function (m) { hr.append(el('th', null, m.n)); });
+    names.forEach(function (n) { hr.append(el('th', null, n)); });
     thead.append(hr); tb.append(thead);
     var body = el('tbody');
     GROUPS.forEach(function (g) {
@@ -216,8 +235,8 @@
         sel.forEach(function (m, k) {
           var lv = resList[k][t] || 'none';
           var td = el('td', 'c ' + lv, LEVELS[lv].short);
-          td.title = m.n + ': ' + t + ' ' + LEVELS[lv].label;
-          td.setAttribute('aria-label', m.n + ' ' + t + ' ' + LEVELS[lv].label);
+          td.title = names[k] + ': ' + t + ' ' + LEVELS[lv].label;
+          td.setAttribute('aria-label', names[k] + ' ' + t + ' ' + LEVELS[lv].label);
           tr.append(td);
         });
         body.append(tr);
@@ -230,23 +249,25 @@
   function render() {
     var out = document.getElementById('result');
     out.textContent = '';
-    var sel = state.sel.filter(Boolean);
+    var sel = [], tiers = [];
+    state.sel.forEach(function (m, i) { if (m) { sel.push(m); tiers.push(state.tier[i]); } });
     if (!sel.length) {
       out.append(el('p', 'empty', 'モンスター名を入力してください（ひらがなでも検索できます）'));
       return;
     }
-    var resList = sel.map(function (m) { return resolve(m, state.tier); });
+    var names = sel.map(function (m, k) { return dispName(m, tiers[k]); });
+    var resList = sel.map(function (m, k) { return resolve(m, tiers[k]); });
 
     out.append(el('h2', null, '個別'));
     var cards = el('div', 'cards');
-    sel.forEach(function (m, k) { cards.append(card(m, resList[k])); });
+    sel.forEach(function (m, k) { cards.append(card(m, tiers[k], resList[k])); });
     out.append(cards);
 
     out.append(el('h2', null, 'まとめ'));
-    out.append(summary(sel, resList));
+    out.append(summary(sel, names, resList));
 
     out.append(el('h2', null, '耐性一覧表'));
-    out.append(matrix(sel, resList));
+    out.append(matrix(sel, names, resList));
     out.append(el('p', 'legend', '弱＝弱い / －＝通常 / 半＝半減 / 無＝無効 / 吸＝吸収 / 反＝反射'));
   }
 
@@ -257,13 +278,9 @@
     if (state.sel[i]) s.input.value = state.sel[i].n;
     slots.push(s);
   });
-  document.querySelectorAll('input[name=tier]').forEach(function (r) {
-    r.checked = (+r.value === state.tier);
-    r.addEventListener('change', function () { state.tier = +r.value; render(); saveHash(); });
-  });
   document.getElementById('clear').addEventListener('click', function () {
     state.sel = [null, null, null];
-    slots.forEach(function (s) { s.input.value = ''; s.err.hidden = true; });
+    slots.forEach(function (s) { s.input.value = ''; s.err.hidden = true; s.resetTier(); });
     render(); saveHash();
   });
   render();
